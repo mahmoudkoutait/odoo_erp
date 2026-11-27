@@ -1,0 +1,79 @@
+# docker-compose.yml
+services:
+  db:
+    image: postgres:19
+    container_name: db
+    restart: unless-stopped
+
+    shm_size: 256m
+
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+
+    volumes:
+      - odoo-db:/var/lib/postgresql
+
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=128MB
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - odoo-network
+
+  odoo:
+    image: odoo:20
+    container_name: odoo
+    restart: unless-stopped
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    shm_size: 128m
+
+    ports:
+      - "8069:8069"
+
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - D:/odoo_erp/config:/etc/odoo
+      - D:/odoo_erp/addons:/mnt/extra-addons
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - odoo-network
+
+volumes:
+  odoo-db:
+  odoo-data:
+
+networks:
+  odoo-network:
+    driver: bridge

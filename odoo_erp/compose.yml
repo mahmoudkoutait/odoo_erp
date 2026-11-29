@@ -1,11 +1,11 @@
 # docker-compose.yml
 services:
   db:
-    image: postgres:19
+    image: postgres:19.0-trixie
     container_name: db
     restart: unless-stopped
 
-    shm_size: 256m
+    shm_size: 512m
 
     environment:
       POSTGRES_USER: odoo
@@ -43,7 +43,7 @@ services:
       - odoo-network
 
   odoo:
-    image: odoo:20
+    image: odoo:20.0-20261123
     container_name: odoo
     restart: unless-stopped
 
@@ -58,8 +58,8 @@ services:
 
     volumes:
       - odoo-data:/var/lib/odoo
-      - D:/odoo_erp/config:/etc/odoo
-      - D:/odoo_erp/addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+      - ./extra-addons:/mnt/extra-addons
 
     logging:
       driver: local

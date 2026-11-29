@@ -5,7 +5,7 @@ services:
     container_name: db
     restart: unless-stopped
 
-    shm_size: 512m
+    shm_size: 256m
 
     environment:
       POSTGRES_USER: odoo

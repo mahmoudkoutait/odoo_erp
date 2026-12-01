@@ -1,7 +1,7 @@
-# docker-compose.yml
+# odoo docker compose file
 services:
   db:
-    image: postgres:19.0-trixie
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     container_name: db
     restart: unless-stopped
 
@@ -9,8 +9,11 @@ services:
 
     environment:
       POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: odoo
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       POSTGRES_DB: postgres
+
+    secrets:
+      - postgres_password
 
     volumes:
       - odoo-db:/var/lib/postgresql
@@ -43,7 +46,7 @@ services:
       - odoo-network
 
   odoo:
-    image: odoo:20.0-20261123
+    image: odoo:20.0@sha256:6709a38456a588273462c83400a0b6dbe09038deefc05846a8d3d25231dbb82e
     container_name: odoo
     restart: unless-stopped
 
@@ -55,6 +58,12 @@ services:
 
     ports:
       - "8069:8069"
+
+    environment:
+      PASSWORD_FILE: /run/secrets/postgres_password
+
+    secrets:
+      - postgres_password
 
     volumes:
       - odoo-data:/var/lib/odoo
@@ -77,3 +86,7 @@ volumes:
 networks:
   odoo-network:
     driver: bridge
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
